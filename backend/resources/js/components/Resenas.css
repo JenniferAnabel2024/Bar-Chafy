@@ -1,0 +1,91 @@
+.resenas-section {
+  background: #18181b;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 24px #0006, 0 2px 12px #ff980033;
+  padding: 2.5rem 1.5rem 2rem 1.5rem;
+  margin: 40px auto 0 auto;
+  max-width: 900px;
+}
+
+.resenas-title {
+  color: #ff9800;
+  font-size: 1.35rem;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 1.2rem;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 8px #ffd70033;
+  font-family: 'Montserrat', 'Roboto', sans-serif;
+}
+
+.resenas-list {
+  gap: 28px;
+  justify-content: center;
+  max-width: 350px;
+  margin: 0 auto;
+}
+
+.resena-card {
+  background: #232323;
+  border: 2px solid #ff9800;
+  border-radius: 1.1rem;
+  box-shadow: 0 4px 16px #0006, 0 2px 12px #ff980033;
+  padding: 1.5rem 1.2rem 1.2rem 1.2rem;
+  min-width: 220px;
+  max-width: 320px;
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: box-shadow 0.2s, transform 0.2s;
+  color: #fff;
+  font-family: 'Montserrat', 'Roboto', sans-serif;
+}
+
+.resena-card:hover {
+  box-shadow: 0 8px 32px #ff980055, 0 2px 12px #0006;
+  transform: translateY(-4px) scale(1.04);
+  border-color: #ffd700;
+}
+
+.resena-estrellas {
+  margin-bottom: 8px;
+}
+
+.resena-texto {
+  color: #fff;
+  font-size: 1.12rem;
+  text-align: center;
+  margin-bottom: 10px;
+  font-weight: 500;
+  font-family: 'Montserrat', 'Roboto', sans-serif;
+}
+
+.resena-nombre {
+  color: #ff9800;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+  text-align: center;
+  font-family: 'Montserrat', 'Roboto', sans-serif;
+}
+
+.resena-fecha {
+  color: #ffd700;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-top: 6px;
+  letter-spacing: 0.5px;
+  text-align: center;
+  font-family: 'Montserrat', 'Roboto', sans-serif;
+}
+
+@media (max-width: 700px) {
+  .resenas-list {
+    gap: 18px;
+  }
+  .resena-card {
+    min-width: 0;
+    max-width: 98vw;
+  }
+}

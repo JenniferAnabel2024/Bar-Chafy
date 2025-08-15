@@ -1,3 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(120deg, #fffbe6 0%, #ffe0b2 40%, #ffd70022 100%);
+  background-attachment: fixed;
+  background-size: cover;
+}

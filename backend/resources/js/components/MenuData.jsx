@@ -1,17 +1,19 @@
-import VinoMenuImg from '../assets/vinomenu.jpg';
-import JugoMenuImg from '../assets/jugomenu.jpg';
-import CocaColaMenuImg from '../assets/cocacolamenu.jpg';
-import PapasFritasMenuImg from '../assets/papasfritasmenu.jpg';
-import ArosCebollaMenuImg from '../assets/aroscebollamenu.jpg';
-import NuggetsMenuImg from '../assets/nuggetsmenu.jpg';
-import EnsaladaMenuImg from '../assets/ensaladamenu.jpg';
-import SalchichaMenuImg from '../assets/salchichamenu.jpg';
 
-import React, { useState } from 'react';
+
+
+
+
+
+
+
+
+
+import React, { useState, useEffect } from 'react';
 import { useAlbum } from '../context/AlbumContext';
 import { useCart } from '../context/CartContext';
-import HamburguesaMenuImg from '../assets/Hamburguesamenu.jpg';
-import PizzaMenuImg from '../assets/pizzamenu.jpg';
+import { useAuth } from '../context/AuthContext';
+
+
 
 // Componente MenuData
 export const menuData = [
@@ -19,62 +21,63 @@ export const menuData = [
     id: 1,
     name: 'Hamburguesa Clásica',
     description: 'Jugosa hamburguesa de ternera con lechuga, tomate y queso cheddar.',
-    price: 8.5,
-    image: '/build/hamburguesa.jpg',
+    price: 8500,
+    image: '/images/Hamburguesamenu.jpg',
     category: 'Hamburguesas'
   },
   {
     id: 2,
     name: 'Pizza Barbacoa',
     description: 'Pizza con salsa barbacoa, pollo, bacon y cebolla.',
-    price: 10.0,
-    image: '/build/pizza.jpg',
+    price: 10000,
+    image: '/images/Pizzamenu.jpg',
     category: 'Pizzas'
   },
   {
     id: 3,
     name: 'Salchicha Gigante',
     description: 'Salchicha alemana gigante con pan y mostaza.',
-    price: 7.0,
-    image: '/salchicha.jpg',
+    price: 7000,
+    image: '/images/salchichamenu.jpg',
     category: 'Salchichas'
   },
   {
     id: 4,
     name: 'Ensalada César',
     description: 'Ensalada fresca con pollo, parmesano y salsa César.',
-    price: 6.5,
-    image: '/ensalada.jpg',
+    price: 6500,
+    image: '/images/ensaladamenu.jpg',
     category: 'Ensaladas'
   },
   {
     id: 5,
     name: 'Nuggets de Pollo',
     description: 'Crujientes nuggets de pollo con salsa barbacoa.',
-    price: 5.0,
-    image: '/nuggets.jpg',
+    price: 5000,
+    image: '/images/nuggetsmenu.jpg',
     category: 'Entrantes'
   },
   {
     id: 6,
     name: 'Aros de Cebolla',
     description: 'Aros de cebolla rebozados y fritos.',
-    price: 4.5,
-    image: '/aroscebolla.jpg',
+    price: 4500,
+    image: '/images/aroscebollamenu.jpg',
     category: 'Entrantes'
   },
   {
     id: 7,
     name: 'Patatas Fritas con Queso',
     description: 'Patatas fritas cubiertas de queso fundido.',
-    price: 4.0,
-    image: '/patatasqueso.jpg',
+    price: 4000,
+    image: '/images/papasfritasmenu.jpg',
     category: 'Entrantes'
   }
 ];
 
 const MenuData = () => {
   const { addToCart } = useCart();
+  const { isLogged } = useAuth();
   const { addCard } = useAlbum();
   const [toast, setToast] = useState(null);
   const [pressedId, setPressedId] = useState(null);
@@ -84,8 +87,8 @@ const MenuData = () => {
   const categories = ['Todas', ...Array.from(new Set(menuData.map(item => item.category)))];
 
   const handleAdd = (item) => {
+    if (!isLogged) return;
     addToCart(item);
-    addCard(item.category); // Añade carta al álbum por categoría
     setToast(`¡${item.name} añadido al carrito!`);
     setPressedId(item.id);
     setTimeout(() => setToast(null), 1800);
@@ -97,9 +100,50 @@ const MenuData = () => {
     ? menuData
     : menuData.filter(item => item.category === selectedCategory);
 
+  useEffect(() => {
+    // Guardar el fondo y estilos anteriores
+    const prevBg = document.body.style.background;
+    const prevMargin = document.body.style.margin;
+    const prevOverflowX = document.body.style.overflowX;
+    // Aplicar el fondo deseado y estilos anti-scroll
+    document.body.style.background = "url('/images/fondomenu.jpg') no-repeat center center fixed";
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.margin = '0';
+    document.body.style.overflowX = 'hidden';
+    // Limpiar al desmontar
+    return () => {
+      document.body.style.background = prevBg;
+      document.body.style.margin = prevMargin;
+      document.body.style.overflowX = prevOverflowX;
+    };
+  }, []);
+
   return (
-    <div className="menu-page" style={{padding:'2rem', color:'#fff', position:'relative', paddingTop:'88px'}}>
-      <div style={{ display: 'flex', gap: 16, marginBottom: 32, flexWrap: 'wrap' }}>
+    <div
+      className="menu-page"
+      style={{
+        minHeight: '100vh',
+        width: '100%',
+        padding: '2rem',
+        color: '#fff',
+        position: 'relative',
+        paddingTop: '88px',
+        boxSizing: 'border-box',
+        overflowX: 'hidden',
+        margin: 0,
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          gap: 16,
+          marginBottom: 32,
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          alignItems: 'center',
+          width: '100%',
+        }}
+      >
         {categories.map(cat => (
           <button
             key={cat}
@@ -123,7 +167,18 @@ const MenuData = () => {
           </button>
         ))}
       </div>
-      <h1 style={{fontSize:'2rem', fontWeight:'bold', marginBottom:'1rem'}}>Menú</h1>
+      <h1
+        style={{
+          fontSize: '3.2rem',
+          fontWeight: 'bold',
+          marginBottom: '1.2rem',
+          textAlign: 'center',
+          width: '100%',
+          letterSpacing: '1.5px',
+        }}
+      >
+        Menú
+      </h1>
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
@@ -132,16 +187,16 @@ const MenuData = () => {
       }}>
         {filteredMenu.map(item => (
           <div key={item.id} style={{
-            background:'#232323',
-            borderRadius:'16px',
-            boxShadow:'0 2px 12px rgba(0,0,0,0.12)',
-            display:'flex',
-            flexDirection:'column',
-            alignItems:'center',
-            padding:'1.5rem 1rem',
-            transition:'transform 0.15s',
-            minHeight:'420px',
-            position:'relative',
+            background: 'rgba(35,35,35,0.82)',
+            borderRadius: '16px',
+            boxShadow: '0 2px 12px rgba(0,0,0,0.18)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            padding: '1rem 0.7rem',
+            transition: 'transform 0.15s',
+            minHeight: '320px',
+            position: 'relative',
           }}>
             <img 
               src={item.image} 
@@ -160,20 +215,22 @@ const MenuData = () => {
             <span style={{fontWeight:'bold', color:'#fff', fontSize:'1.1rem', marginBottom:'1.2rem'}}>Precio: ${item.price}</span>
             <button
               onClick={() => handleAdd(item)}
+              disabled={!isLogged}
               style={{
                 marginTop: 'auto',
-                background: pressedId === item.id ? '#ffa733' : '#ff9800',
-                color: '#232323',
+                background: !isLogged ? '#444' : (pressedId === item.id ? '#ffa733' : '#ff9800'),
+                color: !isLogged ? '#bbb' : '#232323',
                 fontWeight: 700,
                 border: pressedId === item.id ? '2px solid #fff' : 'none',
                 borderRadius: 8,
                 padding: '10px 18px',
                 fontSize: '1rem',
-                cursor: 'pointer',
+                cursor: !isLogged ? 'not-allowed' : 'pointer',
                 boxShadow: pressedId === item.id ? '0 0 0 3px #ff9800aa' : '0 1px 4px rgba(0,0,0,0.10)',
                 transition: 'all 0.18s',
                 outline: pressedId === item.id ? 'none' : undefined,
                 transform: pressedId === item.id ? 'scale(0.96)' : 'none',
+                opacity: !isLogged ? 0.6 : 1,
               }}
               onMouseDown={() => setPressedId(item.id)}
               onMouseUp={() => setPressedId(null)}
@@ -182,6 +239,7 @@ const MenuData = () => {
               onTouchEnd={() => setPressedId(null)}
               onFocus={() => setPressedId(item.id)}
               onBlur={() => setPressedId(null)}
+              title={isLogged ? 'Añadir al carrito' : 'Debes iniciar sesión para comprar'}
             >
               Añadir al carrito
             </button>

@@ -10,7 +10,7 @@
 }
 
 .banner-content {
-  background: rgba(255,255,255,0.95);
+  background: rgba(24, 18, 10, 0.88);
   padding: 18px 28px;
   border-radius: 10px;
   margin-left: 5vw;
@@ -26,22 +26,26 @@
   font-weight: bold;
   margin-bottom: 16px;
   text-align: left;
+  color: #fffbe6;
+  text-shadow: 0 2px 8px #000a;
 }
 
 .banner-btn {
-  background: #000;
-  color: #fff;
+  background: #18120a;
+  color: #ff9800;
   border: none;
   padding: 10px 22px;
   border-radius: 6px;
   font-size: 1rem;
   font-weight: bold;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.18s, color 0.18s;
   margin-top: 8px;
   text-align: left;
+  box-shadow: 0 2px 8px #0008;
 }
 
 .banner-btn:hover {
-  background: #333;
+  background: #ff9800;
+  color: #18120a;
 }

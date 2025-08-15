@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../../../../frontend/src/context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 import './RegisterModalOverride.css';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
@@ -11,7 +11,7 @@ const LoginForm = ({ onClose }) => {
   const [validationErrors, setValidationErrors] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [alreadyLoggedMsg, setAlreadyLoggedMsg] = useState("");
-  const { isLogged, login } = useAuth();
+        const { login } = useAuth();
 
   useEffect(() => {
     setShowModal(true);
@@ -32,17 +32,11 @@ const LoginForm = ({ onClose }) => {
     setSuccess('');
     setValidationErrors({});
     // Refuerzo UX: si ya hay usuario logueado, mostrar mensaje y no enviar petición
-    if (isLogged) {
-      setAlreadyLoggedMsg('Ya hay una sesión activa. Cierra sesión para cambiar de usuario.');
-      setTimeout(() => setAlreadyLoggedMsg(''), 2500);
-      return;
-    }
     try {
       const response = await axios.post('/api/login', form);
       // Guardar usuario y token usando el contexto global
       if (response.data && response.data.user && response.data.user.id && response.data.token) {
-        localStorage.setItem('user', JSON.stringify(response.data.user));
-        login(response.data.token, response.data.user.name);
+        login(response.data.token, response.data.user);
         setSuccess('¡Bienvenido! Login exitoso.');
         setForm({ email: '', password: '' });
         setTimeout(() => {

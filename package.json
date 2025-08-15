@@ -1,7 +1,14 @@
 {
   "devDependencies": {
     "autoprefixer": "^10.4.21",
+    "laravel-vite-plugin": "^2.0.0",
     "postcss": "^8.5.6",
-    "tailwindcss": "^4.1.11"
+    "react-refresh": "^0.17.0",
+    "tailwindcss": "^4.1.11",
+    "vite": "^7.0.5"
+  },
+  "dependencies": {
+    "sharp": "^0.34.3",
+    "swiper": "^11.2.10"
   }
 }

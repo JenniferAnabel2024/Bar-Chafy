@@ -1,0 +1,26 @@
+/* Estilos personalizados para el dashboard de administración */
+
+.admin-dashboard-bg {
+  /* Puedes añadir un fondo especial aquí si lo deseas */
+}
+
+.admin-dashboard-content {
+  /* Estilos para el panel principal */
+}
+
+.admin-btn {
+  display: inline-block;
+  background: #ff9800;
+  color: #232323;
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 1.1rem;
+  transition: background 0.2s, color 0.2s;
+  margin-bottom: 12px;
+}
+.admin-btn:hover {
+  background: #ffa726;
+  color: #181818;
+}

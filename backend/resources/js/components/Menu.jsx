@@ -1,9 +1,27 @@
-import React, { useContext } from 'react';
+
+import React, { useContext, useEffect } from 'react';
 import menuData from './MenuData';
 import { CartContext } from './CartContext';
-import './CartasSection.css';
+// import './CartasSection.css';
 
 const Menu = () => {
+  useEffect(() => {
+    // Guardar el fondo y estilos anteriores
+    const prevBg = document.body.style.background;
+    const prevMargin = document.body.style.margin;
+    const prevOverflowX = document.body.style.overflowX;
+    // Aplicar el fondo deseado y estilos anti-scroll
+    document.body.style.background = "url('/images/fondomenu.jpg') no-repeat center center fixed";
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.margin = '0';
+    document.body.style.overflowX = 'hidden';
+    // Limpiar al desmontar
+    return () => {
+      document.body.style.background = prevBg;
+      document.body.style.margin = prevMargin;
+      document.body.style.overflowX = prevOverflowX;
+    };
+  }, []);
   const { addToCart } = useContext(CartContext);
 
   return (

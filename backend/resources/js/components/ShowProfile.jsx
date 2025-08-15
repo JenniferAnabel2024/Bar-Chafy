@@ -56,7 +56,6 @@ const ShowProfile = ({ onClose, onProfileUpdate }) => {
         headers: { Authorization: `Bearer ${token}` },
       });
       setSuccess('Perfil actualizado correctamente.');
-      localStorage.setItem('user', JSON.stringify(response.data.user));
       if (onProfileUpdate) onProfileUpdate(response.data.user);
     } catch (err) {
       if (err.response && err.response.status === 422 && err.response.data.errors) {

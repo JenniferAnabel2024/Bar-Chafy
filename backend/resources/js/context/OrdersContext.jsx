@@ -1,21 +1,30 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
 
 const OrdersContext = createContext();
 export const useOrders = () => useContext(OrdersContext);
 
-const getInitialOrders = () => {
-  const stored = localStorage.getItem('orders');
+const getInitialOrders = (userId) => {
+  if (!userId) return [];
+  const stored = localStorage.getItem(`orders_${userId}`);
   return stored ? JSON.parse(stored) : [];
 };
 
 export const OrdersProvider = ({ children }) => {
-  const [orders, setOrders] = useState(getInitialOrders());
+  const { user } = useAuth();
+  const userId = user?.id;
+  const [orders, setOrders] = useState(() => getInitialOrders(userId));
 
   useEffect(() => {
-    localStorage.setItem('orders', JSON.stringify(orders));
-  }, [orders]);
+    setOrders(getInitialOrders(userId));
+  }, [userId]);
 
-  // Añadir un pedido
+  useEffect(() => {
+    if (userId) {
+      localStorage.setItem(`orders_${userId}`, JSON.stringify(orders));
+    }
+  }, [orders, userId]);
+
   const addOrder = (order) => {
     setOrders(prev => [
       { ...order, id: Date.now() },

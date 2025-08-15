@@ -1,23 +1,32 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
 
 const AlbumContext = createContext();
-
 export const useAlbum = () => useContext(AlbumContext);
 
-// Estructura: { categoria: cantidad }
-const getInitialAlbum = () => {
-  const stored = localStorage.getItem('album');
+const getInitialAlbum = (userId) => {
+  if (!userId) return {};
+  const stored = localStorage.getItem(`album_${userId}`);
   return stored ? JSON.parse(stored) : {};
 };
 
 export const AlbumProvider = ({ children }) => {
-  const [album, setAlbum] = useState(getInitialAlbum());
+  const { user } = useAuth();
+  const userId = user?.id;
+  const [album, setAlbum] = useState(() => getInitialAlbum(userId));
 
+  // Cuando cambia el usuario, cargar su álbum
   useEffect(() => {
-    localStorage.setItem('album', JSON.stringify(album));
-  }, [album]);
+    setAlbum(getInitialAlbum(userId));
+  }, [userId]);
 
-  // Añadir una carta (compra) a una categoría
+  // Guardar el álbum del usuario activo
+  useEffect(() => {
+    if (userId) {
+      localStorage.setItem(`album_${userId}`, JSON.stringify(album));
+    }
+  }, [album, userId]);
+
   const addCard = (category) => {
     setAlbum(prev => ({
       ...prev,
@@ -25,15 +34,10 @@ export const AlbumProvider = ({ children }) => {
     }));
   };
 
-  // Resetear álbum (opcional)
   const resetAlbum = () => setAlbum({});
-
-  // Resetear solo una categoría
   const resetCategoria = (cat) => {
     setAlbum(prev => ({ ...prev, [cat]: 0 }));
   };
-
-  // Saber si hay recompensa
   const hasReward = (category) => (album[category] || 0) >= 4;
 
   return (

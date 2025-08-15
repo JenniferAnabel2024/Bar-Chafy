@@ -3,19 +3,67 @@ import React from 'react';
 const Modal = ({ isOpen, onClose, children, title }) => {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-      <div className="bg-white rounded-lg shadow-lg max-w-md w-full relative animate-fade-in">
-        <div className="flex justify-between items-center border-b px-4 py-3">
-          <h3 className="text-lg font-bold text-gray-800">{title}</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 text-2xl font-bold focus:outline-none"
-            aria-label="Cerrar"
-          >
-            ×
-          </button>
+    <div style={{
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      width: '100vw',
+      height: '100vh',
+      background: 'rgba(0,0,0,0.65)',
+      zIndex: 9999,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 0,
+    }} onClick={onClose}>
+      <div
+        style={{
+          background: 'rgba(35,35,35,0.98)',
+          borderRadius: 18,
+          boxShadow: '0 6px 32px #000a',
+          maxWidth: 400,
+          width: '92vw',
+          position: 'relative',
+          padding: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+        }}
+        onClick={e => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          style={{
+            position: 'absolute',
+            top: 10,
+            right: 16,
+            background: 'none',
+            border: 'none',
+            color: '#ff9800',
+            fontWeight: 900,
+            fontSize: '2rem',
+            cursor: 'pointer',
+            zIndex: 2,
+            lineHeight: 1,
+          }}
+          aria-label="Cerrar"
+        >
+          ×
+        </button>
+        {title && (
+          <div style={{
+            width: '100%',
+            padding: '18px 0 0 0',
+            textAlign: 'center',
+            fontWeight: 800,
+            fontSize: '1.25rem',
+            color: '#ff9800',
+            letterSpacing: 1,
+          }}>{title}</div>
+        )}
+        <div style={{ width: '100%', padding: '24px 24px 18px 24px', boxSizing: 'border-box' }}>
+          {children}
         </div>
-        <div className="p-4">{children}</div>
       </div>
     </div>
   );

@@ -1,10 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+
 import { FaWhatsapp, FaInstagram, FaMapMarkerAlt, FaEnvelope } from 'react-icons/fa';
 
 const Contacto = () => {
   const [form, setForm] = useState({ nombre: '', email: '', mensaje: '' });
   const [enviado, setEnviado] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    // Guardar el fondo y estilos anteriores
+    const prevBg = document.body.style.background;
+    const prevMargin = document.body.style.margin;
+    const prevOverflowX = document.body.style.overflowX;
+    // Aplicar el fondo deseado y estilos anti-scroll
+    document.body.style.background = "url('/images/imagencontacto.jpg') no-repeat center center fixed";
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.margin = '0';
+    document.body.style.overflowX = 'hidden';
+    // Limpiar al desmontar
+    return () => {
+      document.body.style.background = prevBg;
+      document.body.style.margin = prevMargin;
+      document.body.style.overflowX = prevOverflowX;
+    };
+  }, []);
 
   const handleChange = e => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -23,32 +42,42 @@ const Contacto = () => {
   };
 
   return (
-    <div style={{padding:'2.5em 0', minHeight:'80vh', background:'#181818'}}>
+    <div
+      style={{
+        width: '100%',
+        margin: 0,
+        padding: '2.5em 0',
+        minHeight: '80vh',
+        color: '#fff',
+        boxSizing: 'border-box',
+        position: 'relative',
+      }}
+    >
       <h2 style={{color:'#ff9800', fontSize:'2.2rem', fontWeight:800, marginBottom:8, textAlign:'center', letterSpacing:1}}>Contacto</h2>
       <p style={{color:'#fff', textAlign:'center', marginBottom:32, fontSize:'1.1rem'}}>¡Estamos para ayudarte! Puedes contactarnos por WhatsApp, Instagram, visitarnos en el local o enviarnos un mensaje directo.</p>
       <div style={{display:'flex', flexWrap:'wrap', justifyContent:'center', gap:32, marginBottom:48}}>
-        <div style={{background:'#232323', borderRadius:14, padding:'1.5em 2em', minWidth:220, display:'flex', alignItems:'center', gap:18, boxShadow:'0 2px 8px #0002'}}>
+        <div style={{background:'rgba(35,35,35,0.8)', borderRadius:14, padding:'1.5em 2em', minWidth:220, display:'flex', alignItems:'center', gap:18, boxShadow:'0 2px 8px #0002'}}>
           <FaWhatsapp size={32} color="#25D366" />
           <div style={{textAlign:'left'}}>
             <div style={{fontWeight:700, color:'#fff'}}>WhatsApp</div>
             <a href="https://wa.me/5491123456789" target="_blank" rel="noopener noreferrer" style={{color:'#25D366', fontWeight:600, textDecoration:'none'}}>+54 9 11 2345-6789</a>
           </div>
         </div>
-        <div style={{background:'#232323', borderRadius:14, padding:'1.5em 2em', minWidth:220, display:'flex', alignItems:'center', gap:18, boxShadow:'0 2px 8px #0002'}}>
+        <div style={{background:'rgba(35,35,35,0.8)', borderRadius:14, padding:'1.5em 2em', minWidth:220, display:'flex', alignItems:'center', gap:18, boxShadow:'0 2px 8px #0002'}}>
           <FaInstagram size={32} color="#E1306C" />
           <div style={{textAlign:'left'}}>
             <div style={{fontWeight:700, color:'#fff'}}>Instagram</div>
             <a href="https://instagram.com/barchafy" target="_blank" rel="noopener noreferrer" style={{color:'#E1306C', fontWeight:600, textDecoration:'none'}}>@barchafy</a>
           </div>
         </div>
-        <div style={{background:'#232323', borderRadius:14, padding:'1.5em 2em', minWidth:220, display:'flex', alignItems:'center', gap:18, boxShadow:'0 2px 8px #0002'}}>
+        <div style={{background:'rgba(35,35,35,0.8)', borderRadius:14, padding:'1.5em 2em', minWidth:220, display:'flex', alignItems:'center', gap:18, boxShadow:'0 2px 8px #0002'}}>
           <FaEnvelope size={32} color="#ff9800" />
           <div style={{textAlign:'left'}}>
             <div style={{fontWeight:700, color:'#fff'}}>Email</div>
             <a href="mailto:contacto@barchafy.com" style={{color:'#ff9800', fontWeight:600, textDecoration:'none'}}>contacto@barchafy.com</a>
           </div>
         </div>
-        <div style={{background:'#232323', borderRadius:14, padding:'1.5em 2em', minWidth:220, display:'flex', alignItems:'center', gap:18, boxShadow:'0 2px 8px #0002'}}>
+        <div style={{background:'rgba(35,35,35,0.8)', borderRadius:14, padding:'1.5em 2em', minWidth:220, display:'flex', alignItems:'center', gap:18, boxShadow:'0 2px 8px #0002'}}>
           <FaMapMarkerAlt size={32} color="#ff9800" />
           <div style={{textAlign:'left'}}>
             <div style={{fontWeight:700, color:'#fff'}}>Dirección</div>
@@ -56,7 +85,17 @@ const Contacto = () => {
           </div>
         </div>
       </div>
-      <div style={{maxWidth:420, margin:'0 auto', background:'#232323', borderRadius:14, padding:'2em 2em 1.5em 2em', boxShadow:'0 2px 12px #0003'}}>
+      <div style={{maxWidth:420, margin:'0 auto', background:'rgba(35,35,35,0.8)', borderRadius:14, padding:'2em 2em 1.5em 2em', boxShadow:'0 2px 12px #0003'}}>
+        <h2 style={{
+          color: '#ff9800',
+          fontWeight: 800,
+          fontSize: '1.35rem',
+          textAlign: 'center',
+          marginBottom: '1.2em',
+          letterSpacing: 1
+        }}>
+          Haz tu reserva ahora para los próximos eventos
+        </h2>
         <form onSubmit={handleSubmit}>
           <div style={{display:'flex', flexDirection:'column', gap:16}}>
             <div style={{display:'flex', alignItems:'center', gap:10}}>

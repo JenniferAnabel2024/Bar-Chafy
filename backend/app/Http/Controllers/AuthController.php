@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use Tymon\JWTAuth\Facades\JWTAuth;
+use Tymon\JWTAuth\Facades\JWTFactory;
 
 class AuthController extends Controller
 {
@@ -24,7 +26,7 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = JWTAuth::fromUser($user);
 
         return response()->json([
             'user' => $user,
@@ -35,28 +37,25 @@ class AuthController extends Controller
     // Login de usuario
     public function login(Request $request)
     {
-        // Si la petición ya viene autenticada, rechazar login múltiple
-        if ($request->user()) {
-            return response()->json(['message' => 'Ya hay una sesión activa. Cierra sesión antes de iniciar una nueva.'], 403);
-        }
         $request->validate([
             'email' => 'required|email',
             'password' => 'required',
         ]);
 
-        $user = User::where('email', $request->email)->first();
-
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        $credentials = $request->only('email', 'password');
+        if (!$token = JWTAuth::attempt($credentials)) {
             return response()->json(['message' => 'Credenciales incorrectas'], 401);
         }
 
-        // Revocar todos los tokens anteriores antes de crear uno nuevo
-        $user->tokens()->delete();
-
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $user = Auth::user();
 
         return response()->json([
-            'user' => $user,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ],
             'token' => $token,
         ]);
     }
@@ -64,11 +63,11 @@ class AuthController extends Controller
     // Logout de usuario
     public function logout(Request $request)
     {
-        $user = $request->user();
-        if (!$user) {
+        try {
+            JWTAuth::invalidate(JWTAuth::getToken());
+            return response()->json(['message' => 'Sesión cerrada correctamente']);
+        } catch (\Exception $e) {
             return response()->json(['message' => 'No autenticado'], 401);
         }
-        $user->tokens()->delete();
-        return response()->json(['message' => 'Sesión cerrada correctamente']);
     }
 }

@@ -6,7 +6,7 @@ const CanjeModal = ({ open, categoria, onClose, onCanjear }) => {
   const [seleccionado, setSeleccionado] = useState(null);
   if (!open) return null;
   return (
-    <div style={{position:'fixed',top:0,left:0,width:'100vw',height:'100vh',background:'#000a',zIndex:2000,display:'flex',alignItems:'center',justifyContent:'center'}}>
+    <div style={{position:'absolute',inset:0,background:'rgba(35,35,35,0.72)',zIndex:99,display:'flex',alignItems:'center',justifyContent:'center'}}>
       <div style={{background:'#232323',borderRadius:16,padding:'2em',minWidth:340,boxShadow:'0 2px 16px #0008',color:'#fff',position:'relative'}}>
         <h3 style={{color:'#ff9800',marginBottom:18}}>Elige tu producto gratis de <span style={{fontWeight:900}}>{categoria}</span></h3>
         <div style={{display:'flex',flexDirection:'column',gap:16}}>

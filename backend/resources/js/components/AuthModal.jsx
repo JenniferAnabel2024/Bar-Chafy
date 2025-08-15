@@ -1,5 +1,6 @@
 // Archivo limpiado para empezar de cero con Breeze/Sanctum
 import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import './AuthModal.css';
 
 const AuthModal = ({ isOpen, onClose, onAuth, user, onLogout }) => {
@@ -19,13 +20,13 @@ const AuthModal = ({ isOpen, onClose, onAuth, user, onLogout }) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const { login } = useAuth();
   const handleSubmit = async e => {
     e.preventDefault();
     setLoading(true);
     setError('');
     try {
       const url = tab === 'login' ? '/api/login' : '/api/register';
-      // Usar URL relativa para descartar problemas de CORS/dominio
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -46,23 +47,10 @@ const AuthModal = ({ isOpen, onClose, onAuth, user, onLogout }) => {
       }
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Error de autenticación');
-      if (data.token) {
-        localStorage.setItem('auth_token', data.token);
-        // Obtener usuario autenticado
-        const userRes = await fetch('http://localhost:8000/api/user', {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${data.token}`,
-            'Content-Type': 'application/json'
-          },
-          credentials: 'omit'
-        });
-        const userContentType = userRes.headers.get('content-type');
-        if (!userContentType || !userContentType.includes('application/json')) {
-          throw new Error('No se pudo obtener el usuario. Respuesta inesperada del servidor.');
-        }
-        const userData = await userRes.json();
-        onAuth({ ...data, user: userData });
+      if (data.token && data.user) {
+        // Usar SIEMPRE el login del AuthContext para guardar user y token
+        login(data.token, data.user);
+        onAuth(data);
       } else {
         onAuth(data);
       }

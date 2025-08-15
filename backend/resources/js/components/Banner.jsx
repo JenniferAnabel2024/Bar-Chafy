@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import './Banner.css';
-import bannerImg from '../assets/banner2.jpg';
+
 
 const Banner = () => (
   <div
     className="banner-bg"
     style={{
-      backgroundImage: `url(${bannerImg})`,
+      backgroundImage: `url(/images/banner2.jpg)`,
       backgroundSize: 'cover',
       backgroundRepeat: 'no-repeat',
       backgroundPosition: 'center',

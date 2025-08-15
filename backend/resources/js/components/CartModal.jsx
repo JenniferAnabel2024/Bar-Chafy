@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
+import { useAlbum } from '../context/AlbumContext';
 import { FaTrash } from 'react-icons/fa';
 import './Navbar.css';
 import PaymentModal from './PaymentModal';
@@ -7,6 +8,7 @@ import { useOrders } from '../context/OrdersContext';
 
 const CartModal = ({ open, onClose }) => {
   const { cart, removeFromCart, updateQty, clearCart } = useCart();
+  const { addCard } = useAlbum();
   const { addOrder } = useOrders();
   const [showPayment, setShowPayment] = useState(false);
   const [pedidoRealizado, setPedidoRealizado] = useState(false);
@@ -18,6 +20,12 @@ const CartModal = ({ open, onClose }) => {
       date: new Date().toISOString(),
       items: cart.map(item => ({ id: item.id, name: item.name, qty: item.qty, price: item.price })),
       total: cart.reduce((sum, item) => sum + item.qty * (item.price || 0), 0)
+    });
+    // Sumar cartas al álbum según cantidad de cada producto
+    cart.forEach(item => {
+      for (let i = 0; i < item.qty; i++) {
+        addCard(item.category);
+      }
     });
     clearCart();
     setShowPayment(false);
@@ -53,7 +61,9 @@ const CartModal = ({ open, onClose }) => {
                 <li key={item.id} style={{ display: 'flex', alignItems: 'center', marginBottom: 16, background: '#181818', borderRadius: 8, padding: 12 }}>
                   <span style={{ flex: 1, color: '#fff', fontWeight: 600 }}>{item.name}</span>
                   <input type="number" min={1} value={item.qty} onChange={e => updateQty(item.id, Number(e.target.value))} style={{ width: 48, margin: '0 12px', borderRadius: 6, border: '1px solid #ff9800', background: '#232323', color: '#fff', textAlign: 'center' }} />
-                  <span style={{ color: '#ff9800', fontWeight: 700, marginRight: 12 }}>${((item.price || 0) * item.qty).toFixed(2)}</span>
+                  <span style={{ color: '#ff9800', fontWeight: 700, marginRight: 12 }}>
+                    {item.premio ? 'Gratis' : `$${((item.price || 0) * item.qty).toFixed(2)}`}
+                  </span>
                   <button onClick={() => removeFromCart(item.id)} style={{ background: 'none', border: 'none', color: '#ff9800', cursor: 'pointer' }}><FaTrash /></button>
                 </li>
               ))}

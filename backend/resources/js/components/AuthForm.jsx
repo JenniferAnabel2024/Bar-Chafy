@@ -1,172 +1,82 @@
-import React, { useState } from 'react';
+
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import axios from 'axios';
+import { useAuth } from '../context/AuthContext';
 
-const API_URL = 'http://localhost:8000'; // Ajusta si usas otro puerto/backend
+const inputStyle = {
+  width:'100%',
+  padding:'10px 12px',
+  borderRadius:8,
+  border:'1.5px solid #444',
+  background:'#18120a',
+  color:'#fff',
+  fontSize:'1rem',
+  fontWeight:600,
+  marginTop:4,
+  marginBottom:2,
+  boxSizing:'border-box',
+  display:'block'
+};
 
-const AuthForm = ({ onLoginSuccess }) => {
-  const [mode, setMode] = useState('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
-  const [passwordConfirmation, setPasswordConfirmation] = useState('');
+const AuthForm = ({ onClose }) => {
+  const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
-  const [errors, setErrors] = useState(null);
   const [success, setSuccess] = useState('');
+  const [showModal, setShowModal] = useState(false);
+  const { login } = useAuth();
+
+  useEffect(() => {
+    setShowModal(true);
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose && onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setErrors(null);
     setSuccess('');
     try {
-      // Paso 1: Obtener la cookie CSRF
-      await axios.get(`${API_URL}/sanctum/csrf-cookie`, { withCredentials: true });
-
-      // Paso 2: Obtener el token XSRF-TOKEN
-      function getCookie(name) {
-        const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-        return match ? decodeURIComponent(match[2]) : null;
-      }
-      const xsrfToken = getCookie('XSRF-TOKEN');
-      console.log('document.cookie:', document.cookie);
-      console.log('XSRF-TOKEN AuthForm:', xsrfToken);
-
-      // Paso 3: Login/Register (usar rutas API para Sanctum)
-      const url = mode === 'login' ? `${API_URL}/api/login` : `${API_URL}/api/register`;
-      const body = mode === 'login'
-        ? { email, password }
-        : { name, email, password, password_confirmation: passwordConfirmation };
-      console.log('Datos enviados:', body);
-
-      const res = await axios.post(url, body, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'X-XSRF-TOKEN': xsrfToken || ''
-        },
-        withCredentials: true,
-        validateStatus: () => true // Permite manejar errores manualmente
-      });
-      console.log('Respuesta completa:', res);
-
-      if (res.status !== 200 && res.status !== 201) {
-        if (res.status === 401 && res.data?.message === 'Unauthenticated.') {
-          setError('Usuario o contraseña incorrectos');
-          setErrors(null);
-        } else if (res.status === 422 && res.data?.errors) {
-          console.log('Errores de validación:', res.data.errors);
-          setErrors(res.data.errors);
-          setError('');
-        } else {
-          setError(res.data?.message || 'Error');
-        }
-        return;
-      }
-      setSuccess(mode === 'login' ? 'Login exitoso' : 'Registro exitoso');
-      setErrors(null);
-      if (mode === 'login') {
-        setTimeout(async () => {
-          try {
-            const userRes = await axios.get(`${API_URL}/user`, {
-              withCredentials: true,
-              headers: { 'Accept': 'application/json' }
-            });
-            if (userRes.status === 200) {
-              const user = userRes.data;
-              localStorage.setItem('user', JSON.stringify(user));
-              if (onLoginSuccess) onLoginSuccess(user);
-            }
-          } catch (e) { /* ignorar */ }
-        }, 300);
-      }
+      const response = await axios.post('/api/login', form);
+      // Espera que el backend devuelva { token, user }
+      const { token, user } = response.data;
+      login(token, user);
+      setSuccess('¡Login exitoso!');
+      setTimeout(() => {
+        if (onClose) onClose();
+      }, 800);
     } catch (err) {
-      setError(err.message);
-      setErrors(null);
-      console.error('Error en axios:', err);
+      setError('Credenciales incorrectas o error en el login.');
     }
   };
 
-  return (
-    <div className="auth-form-container">
-      <div className="auth-form-tabs">
-        <button onClick={() => setMode('login')} className={mode === 'login' ? 'active' : ''}>Login</button>
-        <button onClick={() => setMode('register')} className={mode === 'register' ? 'active' : ''}>Registro</button>
+  if (!showModal || typeof window === 'undefined' || !document.getElementById('modal-root')) return null;
+  return createPortal(
+    <div style={{position:'fixed',top:0,left:0,width:'100vw',height:'100vh',background:'rgba(0,0,0,0.7)',zIndex:2000,display:'flex',alignItems:'center',justifyContent:'center'}} onClick={onClose}>
+      <div style={{background:'#232323',borderRadius:18,padding:'2.2rem 2.2rem 1.5rem 2.2rem',minWidth:340,maxWidth:400,width:'90vw',boxShadow:'0 4px 24px #0008',color:'#fff',position:'relative'}} onClick={e=>e.stopPropagation()}>
+        <button onClick={onClose} style={{position:'absolute',top:14,right:14,background:'none',border:'none',color:'#ff9800',fontSize:28,cursor:'pointer',fontWeight:700}}>×</button>
+        <h2 style={{ fontWeight: 800, fontSize: '2rem', color: '#ff9800', textAlign: 'center', marginBottom: 24, letterSpacing: 2 }}>Iniciar sesión</h2>
+        {error && <div style={{color:'#e91e63',marginBottom:8,textAlign:'center',fontWeight:700}}>{error}</div>}
+        {success && <div style={{color:'#4caf50',marginBottom:8,textAlign:'center',fontWeight:700}}>{success}</div>}
+        <form onSubmit={handleSubmit} style={{display:'flex',flexDirection:'column',gap:14}}>
+          <label style={{fontWeight:700,color:'#ff9800',marginBottom:2}}>Email
+            <input type="email" name="email" value={form.email} onChange={handleChange} required style={inputStyle} />
+          </label>
+          <label style={{fontWeight:700,color:'#ff9800',marginBottom:2}}>Contraseña
+            <input type="password" name="password" value={form.password} onChange={handleChange} required style={inputStyle} />
+          </label>
+          <button type="submit" style={{marginTop:10,background:'#ff9800',color:'#18120a',border:'none',borderRadius:8,padding:'10px 0',fontWeight:800,fontSize:'1.08rem',cursor:'pointer'}}>Entrar</button>
+        </form>
       </div>
-      <form onSubmit={handleSubmit} className="auth-form">
-        {mode === 'register' && (
-          <>
-            <input
-              type="text"
-              placeholder="Nombre"
-              value={name}
-              onChange={e => setName(e.target.value)}
-              required
-            />
-            <input
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-            />
-            <input
-              type="password"
-              placeholder="Contraseña"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-            />
-            <input
-              type="password"
-              placeholder="Confirmar contraseña"
-              value={passwordConfirmation}
-              onChange={e => setPasswordConfirmation(e.target.value)}
-              required
-            />
-          </>
-        )}
-        {mode === 'login' && (
-          <>
-            <input
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-            />
-            <input
-              type="password"
-              placeholder="Contraseña"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-            />
-          </>
-        )}
-        <button type="submit">{mode === 'login' ? 'Iniciar sesión' : 'Registrarse'}</button>
-        {errors && (
-          <div className="error-messages" style={{ color: '#ff9800', background: '#222', padding: '1em', borderRadius: '8px', marginBottom: '1em' }}>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {Object.entries(errors).map(([field, messages]) => (
-                Array.isArray(messages)
-                  ? messages.map((msg, idx) => (
-                      <li key={field + '-' + idx} style={{ marginBottom: '4px' }}>
-                        <strong>{field.charAt(0).toUpperCase() + field.slice(1)}:</strong> {msg}
-                      </li>
-                    ))
-                  : (
-                      <li key={field} style={{ marginBottom: '4px' }}>
-                        <strong>{field.charAt(0).toUpperCase() + field.slice(1)}:</strong> {messages}
-                      </li>
-                    )
-              ))}
-            </ul>
-          </div>
-        )}
-        {error && <div className="auth-error">{error}</div>}
-        {success && <div className="auth-success">{success}</div>}
-      </form>
-    </div>
+    </div>,
+    document.getElementById('modal-root')
   );
 };
 

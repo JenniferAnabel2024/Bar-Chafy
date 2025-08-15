@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FaStar } from 'react-icons/fa';
-import './GanadorasSemana.css';
+// import './GanadorasSemana.css';
 import './ComentariosSection.css';
 
 const comentarios = [
@@ -18,21 +18,69 @@ const comentarios = [
   },
 ];
 
+
 export default function ComentariosSection() {
+  const [active, setActive] = useState(0);
+  const timeoutRef = useRef(null);
+
+  useEffect(() => {
+    timeoutRef.current && clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => {
+      setActive((prev) => (prev + 1) % comentarios.length);
+    }, 2000);
+    return () => clearTimeout(timeoutRef.current);
+  }, [active]);
+
   return (
-    <div className="ganadoras-comentarios-col">
-      <h2 className="ganadoras-section-title">Ganadoras de la semana</h2>
-      {comentarios.map((c, i) => (
-        <div className="comentario" key={i}>
-          <div className="estrellas">
-            {[...Array(5)].map((_, idx) => (
-              <FaStar key={idx} color="#FFD700" size={18} />
-            ))}
+    <div className="ganadoras-comentarios-col" style={{ position: 'relative', minHeight: 320, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', borderRadius: 18, background: 'rgba(35,35,35,0.8)', padding: '2rem 1.5rem', boxShadow: '0 2px 12px #0003', width: '100%', zIndex: 10 }}>
+      <h2 className="ganadoras-section-title" style={{ marginBottom: 18 }}>Ganadoras de la semana</h2>
+      <div style={{ width: '100%', minHeight: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+        {comentarios.map((c, i) => (
+          <div
+            key={i}
+            className="comentario"
+            style={{
+              opacity: i === active ? 1 : 0,
+              pointerEvents: i === active ? 'auto' : 'none',
+              position: i === active ? 'relative' : 'absolute',
+              transition: 'opacity 0.5s',
+              width: '100%',
+              display: i === active ? 'block' : 'none',
+            }}
+          >
+            <div className="estrellas" style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
+              {[...Array(5)].map((_, idx) => (
+                <FaStar key={idx} color="#FFD700" size={18} />
+              ))}
+            </div>
+            <p className="comentario-texto" style={{ textAlign: 'center', fontSize: '1.1rem', marginBottom: 8 }}>{c.texto}</p>
+            <span className="comentario-nombre" style={{ display: 'block', textAlign: 'center', color: '#ff9800', fontWeight: 700 }}>- {c.nombre}</span>
           </div>
-          <p className="comentario-texto">{c.texto}</p>
-          <span className="comentario-nombre">- {c.nombre}</span>
-        </div>
-      ))}
+        ))}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 16 }}>
+        {comentarios.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setActive(i)}
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              border: 'none',
+              background: i === active ? '#ff9800' : '#fff',
+              opacity: i === active ? 1 : 0.5,
+              cursor: 'pointer',
+              transition: 'background 0.2s, opacity 0.2s',
+              outline: 'none',
+              boxShadow: i === active ? '0 0 0 2px #ff980055' : 'none',
+              margin: 0,
+              padding: 0,
+            }}
+            aria-label={`Ver comentario ${i + 1}`}
+          />
+        ))}
+      </div>
     </div>
   );
 }
